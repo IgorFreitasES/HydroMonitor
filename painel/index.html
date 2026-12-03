@@ -3,51 +3,61 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1b2f">
+  <meta name="description" content="Sistema Supervisório de Monitoramento Hídrico">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HydroMonitor">
   <title>HydroMonitor</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="shortcut icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/estilo.css">
+  <link rel="stylesheet" href="css/navegacao.css">
+  <link rel="stylesheet" href="css/alertas.css">
+  <link rel="stylesheet" href="css/topo-dashboard.css">
 </head>
-<body>
+<body class="pagina-monitoramento">
 <header class="topo">
   <div class="topo-esquerda">
+    <img class="brasao-oficial" src="recursos/imagens/emblema-hydromonitor.svg" alt="Emblema HydroMonitor">
     <div>
-      <h1>HydroMonitor <span class="icone-agua" aria-hidden="true"></span></h1>
+      <h1>
+        <a class="marca-link" href="index.html" aria-label="Ir para a página principal do HydroMonitor">
+          HydroMonitor <span class="icone-agua" aria-hidden="true"></span>
+        </a>
+      </h1>
       <span>Sistema Supervisório de Monitoramento Hídrico</span>
-      <details class="menu-secundario">
-        <summary>☰ Menu</summary>
-        <nav aria-label="Navegação secundária">
-          <a class="ativo" href="index.html">Monitoramento</a>
-          <a href="calibracao.html">Calibração</a>
-          <a href="diagnostico.html">Diagnóstico</a>
-          <a href="configuracoes.html">Configurações</a>
-          <a href="historico.html">Histórico</a>
-          <a href="sobre.html">Sobre</a>
-        </nav>
-      </details>
-    </div>
-  </div>
-  <div class="topo-centro" aria-label="Espaço reservado para brasão">
-    <div class="brasao-placeholder">
-      <strong>BRASÃO</strong>
-      <span>Adicionar depois</span>
     </div>
   </div>
   <div class="topo-direita">
-    <div class="data-hora" aria-live="polite">
-      <span>Data e hora local</span>
-      <strong id="dataTexto">--/--/----</strong>
-      <strong id="horaTexto">--:--:--</strong>
-    </div>
-    <div class="clima-card" aria-label="Clima em Brasília-DF">
-      <span id="climaLocal">Brasília-DF</span>
-      <strong><span id="climaEmoji" aria-hidden="true">☁️</span> <span id="climaTemperatura">--°C</span></strong>
-      <small id="climaDescricao">Clima indisponível</small>
+    <div class="cabecalho-informacoes">
+      <div class="data-hora" aria-live="polite">
+        <div class="hora-bloco">
+          <small>Hora</small>
+          <strong id="horaTexto">--:--</strong>
+        </div>
+        <div class="data-bloco">
+          <small>Data</small>
+          <span id="dataTexto">--/--/----</span>
+        </div>
+      </div>
     </div>
   </div>
 </header>
+<section id="avisosOperacionais" class="avisos-operacionais" hidden aria-live="polite">
+  <h2><span aria-hidden="true">⚠</span> AVISOS OPERACIONAIS</h2>
+  <div id="listaAvisosOperacionais"></div>
+</section>
 
 <main class="dashboard">
   <aside class="painel painel-esquerdo">
     <h2>Reservatório Superior</h2>
+    <div class="indicadores-origem">
+      <span class="status-manual">Sensor automático</span>
+      <span id="statusSuperior" class="status-offline">Aguardando</span>
+      <small id="tempoSuperior">Sem leitura</small>
+    </div>
     <div class="card">
       <span class="card-titulo">NÍVEL DA ÁGUA</span>
       <div class="barra">
@@ -60,10 +70,30 @@
       <h3>Volume</h3>
       <strong id="volumeTexto">0 L</strong>
     </div>
+
+    <h2 class="titulo-reservatorio-inferior">Reservatório Inferior</h2>
+    <div class="indicadores-origem">
+      <span class="status-manual">Sensor automático</span>
+      <span id="statusInferior" class="status-sem-dados">Aguardando</span>
+      <small id="tempoInferior">Sem atualização</small>
+    </div>
+    <div class="card">
+      <span class="card-titulo">NÍVEL DA ÁGUA</span>
+      <div class="barra">
+        <div id="barraNivelInferior" class="barra-preenchimento"></div>
+      </div>
+      <span id="nivelTextoInferior" class="valor-grande">--%</span>
+      <p id="descricaoNivelInferior" class="descricao-nivel">Aguardando leitura do sensor</p>
+    </div>
+    <div class="card">
+      <h3>Volume inferior</h3>
+      <strong id="volumeTextoInferior">-- L</strong>
+      <small id="operadorInferior" class="informacao-operador" hidden></small>
+    </div>
   </aside>
 
   <section class="painel-central">
-    <svg id="torreSVG" viewBox="0 0 500 720" style="width:680px;max-width:100%;margin-top:-96px" role="img" aria-label="Torre de caixa d'água com nível do reservatório">
+    <svg id="torreSVG" viewBox="0 0 500 720" role="img" aria-label="Torre de caixa d'água com níveis independentes dos reservatórios superior e inferior">
       <defs>
         <linearGradient id="concreto" x1="0" x2="1">
           <stop offset="0%" stop-color="#6f685c"/>
@@ -84,6 +114,13 @@
         </linearGradient>
 
         <linearGradient id="aguaGrad" x1="0" x2="1">
+          <stop offset="0%" stop-color="#045d9d"/>
+          <stop offset="42%" stop-color="#0b86dc"/>
+          <stop offset="72%" stop-color="#0069b5"/>
+          <stop offset="100%" stop-color="#053f78"/>
+        </linearGradient>
+
+        <linearGradient id="aguaGradInferior" x1="0" x2="1">
           <stop offset="0%" stop-color="#045d9d"/>
           <stop offset="42%" stop-color="#0b86dc"/>
           <stop offset="72%" stop-color="#0069b5"/>
@@ -112,6 +149,10 @@
 
         <clipPath id="clipReservatorioSuperior">
           <path d="M104 88 C104 64 396 64 396 88 L396 286 C396 310 104 310 104 286 Z"/>
+        </clipPath>
+
+        <clipPath id="clipAguaInferior">
+          <path d="M112 490 C150 500 350 500 388 490 L388 615 C350 628 150 628 112 615 Z"/>
         </clipPath>
       </defs>
 
@@ -154,6 +195,11 @@
             <path d="M250 477 V623"/>
             <path d="M354 478 V620"/>
           </g>
+          <g id="grupoAguaInferior" clip-path="url(#clipAguaInferior)">
+            <rect id="aguaInferior" x="112" y="615" width="276" height="0" fill="url(#aguaGradInferior)" opacity=".78"/>
+            <path id="ondaInferior" d="M112 615 C150 608 188 622 226 615 S302 608 340 615 S370 620 388 615 L388 630 L112 630 Z" fill="#b9efff" opacity=".5"/>
+          </g>
+          <text id="nivelTorreTextoInferior" x="250" y="560" text-anchor="middle" fill="#ffffff" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="700">--%</text>
         </g>
 
         <g id="reservatorioSuperior" clip-path="url(#clipReservatorioSuperior)">
@@ -198,36 +244,75 @@
         </g>
       </g>
     </svg>
+    <p class="assinatura-sistema">Sistema Supervisório de Monitoramento Hídrico — Desenvolvido por Igor Freitas</p>
   </section>
 
   <aside class="painel painel-direito">
-    <h2>Monitoramento</h2>
+    <div class="titulo-secao-com-acao">
+      <h2>Monitoramento</h2>
+      <a class="botao-navegacao" href="sobre.html" aria-label="Sobre o HydroMonitor" data-tooltip="Sobre">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9"></circle>
+          <path d="M12 10.8v5.2"></path>
+          <path d="M12 7.8h.01"></path>
+        </svg>
+      </a>
+    </div>
     <div class="card">
       <h3>Sistema</h3>
       <strong id="statusTexto">---</strong>
     </div>
-    <div class="card">
-      <h3>Bomba</h3>
-      <strong id="bombaTexto">Desligada</strong>
-    </div>
-    <div class="card">
-      <h3>Wi-Fi</h3>
-      <div id="wifiBarras" class="wifi-barras" aria-hidden="true">
-        <span></span>
-        <span></span>
-        <span></span>
-        <span></span>
+    <div id="cardBombaRecalque" class="card bomba-card">
+      <h3>Bomba de recalque</h3>
+      <strong id="bombaRecalqueTexto">Desligada</strong>
+      <div class="bomba-tempo" hidden>
+        <span>Tempo em operação</span>
+        <output id="tempoBombaRecalque">00:00:00</output>
       </div>
-      <strong id="wifiTexto">0%</strong>
+      <div class="indicador-bomba" aria-hidden="true">
+        <svg class="engrenagem-bomba" viewBox="0 0 24 24" focusable="false">
+          <circle cx="12" cy="12" r="3.2"></circle>
+          <path d="M19.4 15a1.8 1.8 0 0 0 .36 1.98l.04.04a2.1 2.1 0 0 1-2.98 2.98l-.04-.04a1.8 1.8 0 0 0-1.98-.36 1.8 1.8 0 0 0-1.08 1.65v.06a2.1 2.1 0 0 1-4.2 0v-.06a1.8 1.8 0 0 0-1.08-1.65 1.8 1.8 0 0 0-1.98.36l-.04.04a2.1 2.1 0 0 1-2.98-2.98l.04-.04A1.8 1.8 0 0 0 3.84 15a1.8 1.8 0 0 0-1.65-1.08h-.06a2.1 2.1 0 0 1 0-4.2h.06a1.8 1.8 0 0 0 1.65-1.08 1.8 1.8 0 0 0-.36-1.98l-.04-.04a2.1 2.1 0 0 1 2.98-2.98l.04.04a1.8 1.8 0 0 0 1.98.36 1.8 1.8 0 0 0 1.08-1.65v-.06a2.1 2.1 0 0 1 4.2 0v.06a1.8 1.8 0 0 0 1.08 1.65 1.8 1.8 0 0 0 1.98-.36l.04-.04a2.1 2.1 0 0 1 2.98 2.98l-.04.04a1.8 1.8 0 0 0-.36 1.98 1.8 1.8 0 0 0 1.65 1.08h.06a2.1 2.1 0 0 1 0 4.2h-.06A1.8 1.8 0 0 0 19.4 15Z"></path>
+        </svg>
+      </div>
+      <div class="fluxo-bomba" aria-hidden="true">
+        <span class="fluxo-bomba__brilho"></span>
+      </div>
+    </div>
+    <div id="cardBombaPoco" class="card bomba-card">
+      <h3>Bomba do poço artesiano</h3>
+      <strong id="bombaPocoTexto">Desligada</strong>
+      <div class="bomba-tempo" hidden>
+        <span>Tempo em operação</span>
+        <output id="tempoBombaPoco">00:00:00</output>
+      </div>
+      <div class="indicador-bomba" aria-hidden="true">
+        <svg class="engrenagem-bomba" viewBox="0 0 24 24" focusable="false">
+          <circle cx="12" cy="12" r="3.2"></circle>
+          <path d="M19.4 15a1.8 1.8 0 0 0 .36 1.98l.04.04a2.1 2.1 0 0 1-2.98 2.98l-.04-.04a1.8 1.8 0 0 0-1.98-.36 1.8 1.8 0 0 0-1.08 1.65v.06a2.1 2.1 0 0 1-4.2 0v-.06a1.8 1.8 0 0 0-1.08-1.65 1.8 1.8 0 0 0-1.98.36l-.04.04a2.1 2.1 0 0 1-2.98-2.98l.04-.04A1.8 1.8 0 0 0 3.84 15a1.8 1.8 0 0 0-1.65-1.08h-.06a2.1 2.1 0 0 1 0-4.2h.06a1.8 1.8 0 0 0 1.65-1.08 1.8 1.8 0 0 0-.36-1.98l-.04-.04a2.1 2.1 0 0 1 2.98-2.98l.04.04a1.8 1.8 0 0 0 1.98.36 1.8 1.8 0 0 0 1.08-1.65v-.06a2.1 2.1 0 0 1 4.2 0v.06a1.8 1.8 0 0 0 1.08 1.65 1.8 1.8 0 0 0 1.98-.36l.04-.04a2.1 2.1 0 0 1 2.98 2.98l-.04.04a1.8 1.8 0 0 0-.36 1.98 1.8 1.8 0 0 0 1.65 1.08h.06a2.1 2.1 0 0 1 0 4.2h-.06A1.8 1.8 0 0 0 19.4 15Z"></path>
+        </svg>
+      </div>
+      <div class="fluxo-bomba" aria-hidden="true">
+        <span class="fluxo-bomba__brilho"></span>
+      </div>
+    </div>
+    <div class="card card-conferencia">
+      <h3>Conferência Operacional</h3>
+      <strong id="statusConferenciaDashboard" class="conferencia-pendente">Pendente</strong>
+      <span id="operadorConferenciaDashboard">Nenhuma conferência registrada hoje.</span>
+      <small id="horaConferenciaDashboard"></small>
+      <small id="observacaoConferenciaDashboard"></small>
     </div>
   </aside>
 </main>
 
 <footer>
-  <strong>CB Trindade - P.O. - 2019</strong>
-  <span>Pelotão de Obras</span>
+  <span>HydroMonitor</span>
 </footer>
+<script src="js/config.js" defer></script>
+<script src="js/tempo-real.js" defer></script>
 <script src="js/app.js" defer></script>
 <script src="js/interface.js" defer></script>
+
 </body>
 </html>

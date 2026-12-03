@@ -3,61 +3,66 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1b2f">
+  <meta name="description" content="Sobre o sistema HydroMonitor">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="HydroMonitor">
   <title>Sobre | HydroMonitor</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="shortcut icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/estilo.css">
 </head>
-<body>
+<body class="pagina-sobre">
 <header class="topo">
   <div class="topo-esquerda">
+    <img class="brasao-oficial" src="recursos/imagens/emblema-hydromonitor.svg" alt="Emblema HydroMonitor">
     <div>
-      <h1>HydroMonitor <span class="icone-agua" aria-hidden="true"></span></h1>
+      <h1>
+        <a class="marca-link" href="index.html" aria-label="Ir para a página principal do HydroMonitor">
+          HydroMonitor <span class="icone-agua" aria-hidden="true"></span>
+        </a>
+      </h1>
       <span>Sistema Supervisório de Monitoramento Hídrico</span>
-      <details class="menu-secundario">
-        <summary>☰ Menu</summary>
-        <nav aria-label="Navegação secundária">
-          <a href="index.html">Monitoramento</a>
-          <a href="calibracao.html">Calibração</a>
-          <a href="diagnostico.html">Diagnóstico</a>
-          <a href="configuracoes.html">Configurações</a>
-          <a href="historico.html">Histórico</a>
-          <a class="ativo" href="sobre.html">Sobre</a>
-        </nav>
-      </details>
-    </div>
-  </div>
-  <div class="topo-centro" aria-label="Espaço reservado para brasão">
-    <div class="brasao-placeholder">
-      <strong>BRASÃO</strong>
-      <span>Adicionar depois</span>
     </div>
   </div>
   <div class="topo-direita">
-    <div class="data-hora">
-      <span>Data e hora local</span>
-      <strong id="dataTexto">--/--/----</strong>
-      <strong id="horaTexto">--:--:--</strong>
-    </div>
-    <div class="clima-card" aria-label="Clima em Brasília-DF">
-      <span id="climaLocal">Brasília-DF</span>
-      <strong><span id="climaEmoji" aria-hidden="true">☁️</span> <span id="climaTemperatura">--°C</span></strong>
-      <small id="climaDescricao">Clima indisponível</small>
+    <div class="cabecalho-informacoes">
+      <div class="data-hora" aria-live="polite">
+        <strong id="horaTexto">--:--</strong>
+        <span id="dataTexto">--/--/----</span>
+      </div>
     </div>
   </div>
 </header>
 
 <main class="pagina-secundaria pagina-operacional">
+  <div class="titulo-secao-com-acao titulo-sobre">
+    <h2>Sobre</h2>
+    <a class="botao-navegacao" href="index.html" aria-label="Voltar ao monitoramento" data-tooltip="Voltar ao monitoramento">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 11.5 12 5l8 6.5"></path>
+        <path d="M6.5 10.5V19h11v-8.5"></path>
+        <path d="M10 19v-5h4v5"></path>
+      </svg>
+    </a>
+  </div>
+
   <section class="sobre-hero">
     <span class="secao-label">Sobre</span>
     <h2>HydroMonitor</h2>
     <p>Sistema Supervisório de Monitoramento Hídrico</p>
   </section>
 
-  <section class="grade-configuracoes">
+  <section class="grade-sobre">
     <article class="secao-operacional">
       <span class="secao-label">Assinatura</span>
       <h2>Responsável</h2>
-      <p>CB Trindade - P.O. - 2019</p>
-      <p>Pelotão de Obras</p>
+      <p>Igor Freitas</p>
+      <p>Desenvolvimento, eletrônica e infraestrutura de rede</p>
     </article>
     <article class="secao-operacional">
       <span class="secao-label">Versão</span>
@@ -71,21 +76,22 @@
         <li>ESP32</li>
         <li>Sensor ultrassônico</li>
         <li>HTML/CSS/JS</li>
-        <li>Wi-Fi</li>
+        <li>Python</li>
+        <li>Armazenamento local no servidor</li>
       </ul>
     </article>
     <article class="secao-operacional">
-      <span class="secao-label">Bluetooth</span>
-      <h2>Manutenção local</h2>
-      <p>Bluetooth reservado para manutenção local futura. Atualmente desativado para preservar estabilidade e segurança.</p>
+      <span class="secao-label">Origem do projeto</span>
+      <h2>Propósito</h2>
+      <p>O HydroMonitor foi iniciado em junho de 2026 para apoiar a equipe de operação no acompanhamento e no controle mais preciso do abastecimento. O sistema busca ampliar a confiabilidade operacional e facilitar a supervisão de um recurso essencial e de grande responsabilidade: a água armazenada nos reservatórios.</p>
     </article>
   </section>
 </main>
 
 <footer>
-  <strong>CB Trindade - P.O. - 2019</strong>
-  <span>Pelotão de Obras</span>
+  <span>HydroMonitor • Sistema Supervisório de Monitoramento Hídrico</span>
 </footer>
 <script src="js/interface.js" defer></script>
+<script src="js/pwa.js" defer></script>
 </body>
 </html>

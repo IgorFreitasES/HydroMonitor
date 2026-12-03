@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1b2f"><meta name="description" content="Painel de operação do HydroMonitor">
+  <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="HydroMonitor">
+  <title>Operação | HydroMonitor</title>
+  <link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="assets/icon-192.png"><link rel="icon" href="assets/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="css/manutencao.css"><link rel="stylesheet" href="css/navegacao.css"><link rel="stylesheet" href="css/alertas.css">
+</head>
+<body>
+  <header class="cabecalho"><div><span class="rotulo">HydroMonitor</span><h1>Painel de Operação</h1><p>Conferência dos reservatórios, supervisão da bomba e avisos operacionais</p></div><span id="estadoServidor" class="estado estado-pendente">Verificando servidor</span></header>
+  <nav class="navegacao-interna" aria-label="Navegação principal e acessos técnicos">
+    <div class="navegacao-interna__conteudo">
+      <div class="navegacao-interna__areas" aria-label="Áreas do HydroMonitor">
+        <a class="navegacao-interna__link" href="index.html">Dashboard</a>
+        <a class="navegacao-interna__link" href="manutencao-reservatorio-inferior.html" aria-current="page">Manutenção</a>
+      </div>
+      <div class="navegacao-interna__tecnica" aria-label="Acessos técnicos aos ESP32">
+        <span class="navegacao-interna__rotulo">Acesso técnico</span>
+        <a class="navegacao-interna__atalho" href="#" data-esp-link="superior" target="_blank" rel="noopener noreferrer">ESP32 Superior</a>
+        <a class="navegacao-interna__atalho" href="#" data-esp-link="inferior" target="_blank" rel="noopener noreferrer">ESP32 Inferior</a>
+      </div>
+    </div>
+  </nav>
+  <main>
+    <section class="aviso" role="note"><strong>Atenção operacional</strong><p>Os níveis são fornecidos pelos sensores. Sem comunicação não significa reservatório vazio.</p></section>
+    <section class="card card-acesso"><span class="rotulo">Identificação</span><h2>Operador responsável</h2><label>Operador responsável<select id="operadorResponsavel" required><option value="">Selecione o operador</option></select></label><small>Obrigatório para conferências, avisos e comandos da bomba.</small></section>
+    <div id="mensagemGlobal" class="mensagem" role="status" aria-live="polite"></div>
+
+    <section class="card"><div class="titulo-card"><div><span class="rotulo">Leitura automática</span><h2>Resumo dos reservatórios</h2></div></div>
+      <div class="grade-reservatorios">
+        <article class="resumo-sensor"><h3>Reservatório Superior</h3><strong id="nivelSuperior">--%</strong><span id="volumeSuperior">-- L</span><span id="sensorSuperior" class="estado estado-pendente">Sem comunicação</span><small id="leituraSuperior">Sem leitura</small></article>
+        <article class="resumo-sensor"><h3>Reservatório Inferior</h3><strong id="nivelInferior">--%</strong><span id="volumeInferior">-- L</span><span id="sensorInferior" class="estado estado-pendente">Sem comunicação</span><small id="leituraInferior">Sem leitura</small></article>
+      </div>
+    </section>
+
+    <section class="card secao"><div class="titulo-card"><div><span class="rotulo">Registro diário</span><h2>Conferência Operacional</h2></div><span id="estadoConferencia" class="estado estado-pendente">Pendente</span></div>
+      <p id="detalheConferencia" class="texto-apoio">Nenhuma conferência registrada hoje.</p>
+      <label>Observação opcional<textarea id="observacaoConferencia" maxlength="200" rows="3" placeholder="Até 200 caracteres"></textarea></label><p class="contador"><span id="contadorConferencia">0</span>/200</p>
+      <button id="confirmarConferencia" class="primario botao-largo" type="button">Confirmar conferência</button>
+    </section>
+
+    <section class="card secao bomba-supervisao"><div class="titulo-card"><div><span class="rotulo">Controle local independente</span><h2>SUPERVISÃO DA BOMBA DO POÇO ARTESIANO</h2></div><span id="comunicacaoBomba" class="estado estado-pendente">Sem comunicação</span></div>
+      <div class="grade-metricas">
+        <div><small>Estado real</small><strong id="estadoRealBomba">Indisponível</strong></div><div><small>Cronômetro</small><strong id="cronometroBomba">00:00:00</strong></div>
+        <div><small>Comando da boia</small><strong id="estadoComando">Indisponível</strong></div><div><small>Supervisão</small><strong id="estadoSupervisao">Indisponível</strong></div>
+        <div><small>Partidas no período</small><strong id="numeroPartidas">--</strong></div><div><small>Último ciclo</small><strong id="ultimoCiclo">--</strong></div>
+        <div><small>Próximo alerta</small><strong id="tempoAlerta">--</strong></div><div><small>Eventual bloqueio</small><strong id="tempoBloqueio">--</strong></div>
+        <div><small>Descanso restante</small><strong id="tempoDescanso">--</strong></div><div><small>Proteção automática</small><strong id="protecaoAutomatica">--</strong></div>
+      </div>
+      <p>Motivo do último bloqueio: <strong id="motivoBloqueio">Nenhum</strong></p>
+      <div class="acoes-bomba"><button id="bloquearBomba" class="perigo" type="button" disabled>Bloquear bomba</button><button id="liberarBomba" type="button" disabled>Liberar bomba</button></div>
+      <small class="texto-apoio">Os comandos atuam somente no circuito de comando da boia. A confirmação do estado real vem do contato auxiliar isolado.</small>
+    </section>
+
+    <section class="card secao"><div class="titulo-card"><div><span class="rotulo">Comunicação</span><h2>AVISOS OPERACIONAIS</h2></div><span id="totalAvisos" class="estado estado-manual">0 ativos</span></div>
+      <p class="texto-apoio">Os atalhos apenas preenchem o campo; revise o texto antes de publicar.</p><div class="atalhos avisos-rapidos"><button type="button" data-aviso="Em manutenção">Em manutenção</button><button type="button" data-aviso="Água Bloco A fechada">Água Bloco A fechada</button><button type="button" data-aviso="Água Bloco B fechada">Água Bloco B fechada</button><button type="button" data-aviso="Água Bloco C fechada">Água Bloco C fechada</button><button type="button" data-aviso="Água Administração fechada">Água Administração fechada</button></div>
+      <label>Mensagem do aviso<textarea id="mensagemAviso" maxlength="120" rows="4" placeholder="Digite um aviso para a Dashboard"></textarea></label><p class="contador"><span id="contadorAviso">0</span>/120</p><button id="publicarAviso" class="primario botao-largo" type="button">Publicar aviso</button>
+      <div id="listaAvisos" class="lista-avisos" aria-live="polite"><p>Nenhum aviso ativo.</p></div>
+    </section>
+  </main><script src="js/config.js" defer></script>
+<script src="js/tempo-real.js" defer></script><script src="js/manutencao-reservatorio-inferior.js" defer></script>
+</body></html>

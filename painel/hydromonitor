@@ -1,0 +1,150 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+cd "$(dirname "$0")"
+
+# Configuração local (IPs reais, origens permitidas). Veja .env.example.
+if [ -f .env ]; then set -a; . ./.env; set +a; fi
+ESP_SUPERIOR_IP="${ESP_SUPERIOR_IP:-192.168.0.95}"
+ESP_INFERIOR_IP="${ESP_INFERIOR_IP:-192.168.0.98}"
+
+export HYDROMONITOR_DATA_DIR="${HYDROMONITOR_DATA_DIR:-$(pwd)/dados}"
+BACKUP_DIR="$(pwd)/backups"
+LEGACY_SERVICE="hydromonitor.service"
+
+compose(){ docker compose "$@"; }
+need(){ command -v "$1" >/dev/null || { echo "ERRO: falta $1"; exit 1; }; }
+
+prepare(){
+  need docker
+  need curl
+  if [ ! -f js/config.js ]; then
+    echo "AVISO: js/config.js não existe; copiando de js/config.example.js (ajuste IPs e operadores)."
+    cp js/config.example.js js/config.js
+  fi
+  mkdir -p "$HYDROMONITOR_DATA_DIR" "$BACKUP_DIR"
+  if [ "$HYDROMONITOR_DATA_DIR" != "$(pwd)/dados" ] && [ -z "$(ls -A "$HYDROMONITOR_DATA_DIR" 2>/dev/null)" ] && [ -d dados ]; then
+    cp -a dados/. "$HYDROMONITOR_DATA_DIR"/
+  fi
+}
+
+backup(){
+  local f="$BACKUP_DIR/dados-$(date +%Y%m%d-%H%M%S).tar.gz"
+  tar -czf "$f" -C "$HYDROMONITOR_DATA_DIR" .
+  echo "Backup dos dados: $f"
+}
+
+stop_legacy(){
+  if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files 2>/dev/null | grep -q "^${LEGACY_SERVICE}"; then
+    if systemctl is-active --quiet "$LEGACY_SERVICE"; then
+      echo "Parando backend Python antigo ($LEGACY_SERVICE)..."
+      systemctl stop "$LEGACY_SERVICE"
+    fi
+    if systemctl is-enabled --quiet "$LEGACY_SERVICE" 2>/dev/null; then
+      echo "Desabilitando inicializacao automatica do backend antigo..."
+      systemctl disable "$LEGACY_SERVICE" >/dev/null
+    fi
+  fi
+}
+
+start_legacy(){
+  if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files 2>/dev/null | grep -q "^${LEGACY_SERVICE}"; then
+    echo "Restaurando backend antigo..."
+    systemctl enable "$LEGACY_SERVICE" >/dev/null 2>&1 || true
+    systemctl start "$LEGACY_SERVICE" || true
+  fi
+}
+
+test_backend(){
+  curl -fsS --max-time 5 http://127.0.0.1:8080/api/health >/dev/null
+}
+
+test_server(){
+  echo "Testando HydroMonitor..."
+  if test_backend; then echo "  Backend Docker :8080: OK"; else echo "  Backend Docker :8080: FALHOU"; return 1; fi
+  curl -fsS --max-time 5 http://127.0.0.1/ >/dev/null && echo "  Nginx/dashboard :80: OK"
+  curl -fsS --max-time 5 http://127.0.0.1/api/conferencia-operacional >/dev/null && echo "  Conferencia via Nginx: OK"
+  curl -fsS --max-time 5 http://127.0.0.1/api/avisos-operacionais >/dev/null && echo "  Avisos via Nginx: OK"
+  for ip in "$ESP_SUPERIOR_IP" "$ESP_INFERIOR_IP"; do
+    if curl -fsS --max-time 3 "http://$ip/" >/dev/null 2>&1; then
+      echo "  ESP $ip: acessivel"
+    else
+      echo "  ESP $ip: sem resposta (AVISO; servidor continua online)"
+    fi
+  done
+}
+
+update(){
+  prepare
+  backup
+
+  echo "Construindo nova imagem sem interromper o servidor atual..."
+  compose build --pull
+
+  if docker image inspect hydromonitor-local:current >/dev/null 2>&1; then
+    docker tag hydromonitor-local:current hydromonitor-local:rollback 2>/dev/null || true
+  fi
+
+  stop_legacy
+  compose down >/dev/null 2>&1 || true
+
+  echo "Iniciando backend em Docker..."
+  if ! compose up -d; then
+    echo "FALHA ao iniciar container. Tentando restaurar backend antigo."
+    start_legacy
+    exit 1
+  fi
+
+  echo "Aguardando backend..."
+  ok=0
+  for _ in $(seq 1 30); do
+    if test_backend >/dev/null 2>&1; then ok=1; break; fi
+    sleep 1
+  done
+
+  if [ "$ok" -ne 1 ]; then
+    echo "FALHA: backend Docker nao respondeu."
+    compose logs --tail=100 || true
+    compose down || true
+    start_legacy
+    exit 1
+  fi
+
+  if ! test_server; then
+    echo "FALHA nos testes. Restaurando backend antigo."
+    compose down || true
+    start_legacy
+    exit 1
+  fi
+
+  echo
+  echo "HydroMonitor atualizado com sucesso."
+  echo "Nginx continua em :80; backend Docker responde em 127.0.0.1:8080."
+}
+
+status(){
+  echo "=== Docker ==="
+  compose ps || true
+  echo
+  echo "=== Nginx ==="
+  if systemctl is-active --quiet nginx 2>/dev/null; then echo "nginx: ATIVO"; else echo "nginx: verificar"; fi
+  echo
+  echo "=== Backend antigo ==="
+  if systemctl is-active --quiet "$LEGACY_SERVICE" 2>/dev/null; then echo "$LEGACY_SERVICE: ATIVO (legado)"; else echo "$LEGACY_SERVICE: INATIVO"; fi
+  echo
+  test_server
+}
+
+case "${1:-}" in
+  atualizar) update;;
+  iniciar) prepare; stop_legacy; compose up -d; test_server;;
+  parar) compose down;;
+  reiniciar) compose restart; sleep 2; test_server;;
+  status) prepare; status;;
+  testar) prepare; test_server;;
+  logs) compose logs -f --tail=100;;
+  legado-restaurar) compose down || true; start_legacy;;
+  *)
+    echo "Uso: ./hydromonitor {atualizar|iniciar|parar|reiniciar|status|testar|logs|legado-restaurar}"
+    exit 1
+    ;;
+esac

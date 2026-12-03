@@ -1,0 +1,273 @@
+.pagina-monitoramento .navegacao-interna__atalho[data-esp-fonte] {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    "indicador nome"
+    "indicador estado";
+  justify-content: start;
+  column-gap: 8px;
+  text-align: left;
+}
+
+.pagina-monitoramento .navegacao-interna__atalho[data-esp-fonte]::before {
+  grid-area: indicador;
+  align-self: center;
+  margin: 0;
+  transition: background .25s ease, box-shadow .25s ease;
+}
+
+.pagina-monitoramento .navegacao-interna__atalho[data-esp-fonte] > span {
+  grid-area: nome;
+  color: inherit;
+  font: inherit;
+}
+
+.pagina-monitoramento .navegacao-interna__atalho[data-esp-fonte] > small {
+  grid-area: estado;
+  color: #ffd778;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1.2;
+  letter-spacing: .2px;
+}
+
+.pagina-monitoramento .navegacao-interna__atalho[data-estado="verificando"]::before {
+  background: #f3bd45;
+  box-shadow: 0 0 7px rgba(243,189,69,.4);
+}
+
+.pagina-monitoramento .navegacao-interna__atalho[data-estado="online"]::before {
+  background: #45e6ad;
+  box-shadow: 0 0 8px rgba(69,230,173,.5);
+}
+
+.pagina-monitoramento .navegacao-interna__atalho[data-estado="online"] > small {
+  color: #7ce0b9;
+}
+
+.pagina-monitoramento .navegacao-interna__atalho[data-estado="offline"]::before {
+  background: #ff7474;
+  box-shadow: 0 0 8px rgba(255,83,83,.48);
+}
+
+.pagina-monitoramento .navegacao-interna__atalho[data-estado="offline"] > small {
+  color: #ffaaaa;
+}
+
+@media (max-width: 980px) {
+  .pagina-monitoramento .topo {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    justify-items: center;
+    width: 100%;
+    gap: 16px;
+    padding: 21px max(16px, env(safe-area-inset-left)) 18px;
+    border-bottom: 0;
+    background:
+      radial-gradient(circle at 50% -40%,rgba(45,140,255,.2),transparent 58%),
+      #0b1b2f;
+  }
+
+  .pagina-monitoramento .topo-esquerda {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr);
+    align-items: center;
+    width: min(100%, 560px);
+    gap: 17px;
+    margin: 0;
+  }
+
+  .pagina-monitoramento .topo-esquerda > div {
+    align-items: flex-start;
+    min-width: 0;
+  }
+
+  .pagina-monitoramento .brasao-oficial {
+    width: 72px;
+    height: 72px;
+    padding: 4px;
+  }
+
+  .pagina-monitoramento .topo h1 {
+    margin: 0 0 3px;
+    font-size: clamp(29px,5vw,34px);
+    line-height: 1.08;
+  }
+
+  .pagina-monitoramento .marca-link {
+    justify-content: flex-start;
+  }
+
+  .pagina-monitoramento .topo-esquerda > div > span {
+    max-width: 390px;
+    color: #a9bfd7;
+    font-size: clamp(12px,2.2vw,14px);
+    line-height: 1.4;
+  }
+
+  .pagina-monitoramento .topo-direita,
+  .pagina-monitoramento .topo .cabecalho-informacoes {
+    display: flex;
+    justify-content: center;
+    width: min(100%, 560px);
+  }
+
+  .pagina-monitoramento .topo .data-hora {
+    grid-template-columns: minmax(118px,.82fr) minmax(188px,1.18fr);
+    width: min(100%, 440px);
+    min-width: 0;
+    height: 66px;
+    min-height: 66px;
+    border-radius: 13px;
+    border-color: rgba(126,181,229,.22);
+    background: linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.035));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.045),0 10px 26px rgba(0,0,0,.2);
+  }
+
+  .pagina-monitoramento .hora-bloco,
+  .pagina-monitoramento .data-bloco {
+    padding: 8px 14px;
+  }
+
+  .pagina-monitoramento .navegacao-interna {
+    border-top: 1px solid rgba(255,255,255,.055);
+    background: linear-gradient(180deg,#0b1b2f,#091725);
+  }
+
+  .pagina-monitoramento .navegacao-interna__conteudo {
+    display: grid;
+    align-items: stretch;
+    justify-content: stretch;
+    width: min(calc(100% - 32px), 560px);
+    min-height: 0;
+    gap: 13px;
+    padding: 13px 0 16px;
+  }
+
+  .pagina-monitoramento .navegacao-interna__areas {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid rgba(126,181,229,.16);
+    border-radius: 13px;
+    background: rgba(4,14,27,.52);
+  }
+
+  .pagina-monitoramento .navegacao-interna__link {
+    min-height: 44px;
+    border-color: transparent;
+    border-radius: 9px;
+    box-shadow: none;
+  }
+
+  .pagina-monitoramento .navegacao-interna__link[aria-current="page"] {
+    border-color: rgba(98,196,255,.52);
+    box-shadow: 0 5px 14px rgba(45,140,255,.18),inset 0 1px 0 rgba(255,255,255,.1);
+  }
+
+  .pagina-monitoramento .navegacao-interna__tecnica {
+    display: grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 8px;
+  }
+
+  .pagina-monitoramento .navegacao-interna__rotulo {
+    display: flex;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 1px;
+    color: #829fbc;
+    text-align: center;
+  }
+
+  .pagina-monitoramento .navegacao-interna__rotulo::before,
+  .pagina-monitoramento .navegacao-interna__rotulo::after {
+    height: 1px;
+    flex: 1;
+    background: rgba(126,181,229,.14);
+    content: "";
+  }
+
+  .pagina-monitoramento .navegacao-interna__atalho[data-esp-fonte] {
+    min-height: 50px;
+    padding: 8px 12px;
+    border-radius: 11px;
+    background: rgba(19,42,68,.56);
+  }
+}
+
+@media (max-width: 520px) {
+  .pagina-monitoramento .topo {
+    gap: 14px;
+    padding: 18px 14px 16px;
+  }
+
+  .pagina-monitoramento .topo-esquerda {
+    width: min(100%, 440px);
+    gap: 13px;
+  }
+
+  .pagina-monitoramento .brasao-oficial {
+    width: 62px;
+    height: 62px;
+  }
+
+  .pagina-monitoramento .topo h1 {
+    font-size: clamp(26px,8vw,30px);
+  }
+
+  .pagina-monitoramento .icone-agua {
+    width: 16px;
+    height: 21px;
+  }
+
+  .pagina-monitoramento .topo-esquerda > div > span {
+    font-size: 12px;
+    line-height: 1.35;
+  }
+
+  .pagina-monitoramento .topo .data-hora {
+    grid-template-columns: minmax(100px,.76fr) minmax(172px,1.24fr);
+    height: 62px;
+    min-height: 62px;
+  }
+
+  .pagina-monitoramento .topo .data-hora strong {
+    font-size: 27px;
+    line-height: 29px;
+  }
+
+  .pagina-monitoramento .topo .data-hora span {
+    font-size: 15px;
+    line-height: 20px;
+  }
+
+  .pagina-monitoramento .navegacao-interna__conteudo {
+    width: min(calc(100% - 28px), 440px);
+  }
+}
+
+@media (max-width: 350px) {
+  .pagina-monitoramento .topo-esquerda {
+    gap: 10px;
+  }
+
+  .pagina-monitoramento .brasao-oficial {
+    width: 56px;
+    height: 56px;
+  }
+
+  .pagina-monitoramento .topo h1 {
+    font-size: 24px;
+  }
+
+  .pagina-monitoramento .topo-esquerda > div > span {
+    font-size: 11px;
+  }
+
+  .pagina-monitoramento .navegacao-interna__atalho[data-esp-fonte] {
+    padding-inline: 8px;
+  }
+}

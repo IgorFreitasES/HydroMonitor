@@ -1,0 +1,9 @@
+.git
+.firebase
+__pycache__
+*.pyc
+backups
+*.zip
+.env
+dados/*.json
+!dados/*.example.json

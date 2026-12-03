@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Emblema HydroMonitor">
+  <defs>
+    <radialGradient id="fundo" cx="50%" cy="38%" r="65%">
+      <stop offset="0" stop-color="#1f6fc4"/>
+      <stop offset="0.6" stop-color="#0b3f86"/>
+      <stop offset="1" stop-color="#061f47"/>
+    </radialGradient>
+    <linearGradient id="gota" x1="0" y1="0" x2="0.4" y2="1">
+      <stop offset="0" stop-color="#bff3ff"/>
+      <stop offset="0.45" stop-color="#4cb7ff"/>
+      <stop offset="1" stop-color="#0a6fd6"/>
+    </linearGradient>
+    <linearGradient id="onda" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3fb0ff"/>
+      <stop offset="1" stop-color="#0a4f9e"/>
+    </linearGradient>
+    <clipPath id="circulo"><circle cx="100" cy="100" r="84"/></clipPath>
+    <path id="arcoTexto" d="M30 100 A70 70 0 0 1 170 100"/>
+  </defs>
+
+  <circle cx="100" cy="100" r="98" fill="#d9ecff"/>
+  <circle cx="100" cy="100" r="94" fill="#0a2c5e"/>
+  <circle cx="100" cy="100" r="88" fill="none" stroke="#9fd6ff" stroke-width="2"/>
+  <circle cx="100" cy="100" r="84" fill="url(#fundo)"/>
+
+  <g clip-path="url(#circulo)">
+    <path d="M10 138 C35 128 55 148 80 138 S125 128 150 138 S180 146 195 138 V200 H10 Z" fill="url(#onda)" opacity="0.9"/>
+    <path d="M10 152 C35 144 55 162 80 152 S125 142 150 152 S180 160 195 152 V200 H10 Z" fill="#0a3f80"/>
+    <path d="M20 139 C40 132 58 146 80 139" fill="none" stroke="#c9f1ff" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+  </g>
+
+  <path d="M100 42 C88 62 72 80 72 100 C72 118 85 131 100 131 C115 131 128 118 128 100 C128 80 112 62 100 42 Z"
+        fill="url(#gota)" stroke="#e8f8ff" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M88 76 C82 86 79 94 79 103" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity="0.75"/>
+  <path d="M84 108 H92 L96 98 L102 118 L107 104 H116" fill="none" stroke="#0a3f80" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <g fill="#d9ecff">
+    <circle cx="22" cy="100" r="3"/>
+    <circle cx="178" cy="100" r="3"/>
+  </g>
+  <text font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="3" fill="#e8f6ff">
+    <textPath href="#arcoTexto" startOffset="50%" text-anchor="middle">HYDROMONITOR</textPath>
+  </text>
+</svg>
