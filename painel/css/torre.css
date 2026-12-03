@@ -50,19 +50,43 @@
 }
 
 /* Agua */
-#agua {
+#agua,
+#aguaInferior {
   filter:
     drop-shadow(0 0 8px rgba(72,180,255,.34))
     drop-shadow(0 0 18px rgba(19,137,226,.18));
-  transition: filter .45s ease;
+  transition:
+    fill .75s ease,
+    filter .45s ease;
 }
 
-#onda {
+#aguaGrad stop,
+#aguaGradInferior stop {
+  transition: stop-color .75s ease;
+}
+
+#onda,
+#ondaInferior {
   opacity: .48;
   filter: drop-shadow(0 0 7px rgba(190,240,255,.32));
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ondaLeve 5.5s ease-in-out infinite;
   transition:
+    fill .75s ease,
     filter .45s ease,
     opacity .45s ease;
+}
+
+@keyframes ondaLeve {
+  0%,
+  100% {
+    transform: translateX(-5px) translateY(0);
+  }
+
+  50% {
+    transform: translateX(5px) translateY(-1.5px);
+  }
 }
 
 #torreSVG:hover #agua {

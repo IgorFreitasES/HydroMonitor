@@ -1,0 +1,20 @@
+# --- Dados e configurações locais (NUNCA vão para o GitHub) ---
+firmware/**/secrets.h
+painel/js/config.js
+painel/.env
+.env
+painel/dados/*.json
+!painel/dados/*.example.json
+painel/backups/
+
+# --- Gerados ---
+__pycache__/
+*.pyc
+*.zip
+*.tar.gz
+
+# --- Editor / sistema ---
+.vscode/
+.firebase/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,21 @@
+name: hydromonitor
+services:
+  hydromonitor:
+    build: .
+    image: hydromonitor-local:current
+    container_name: hydromonitor
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      HYDROMONITOR_PORT: "8080"
+      # Origens extras liberadas no CORS (ex.: PWA no Firebase). Definidas no arquivo .env
+      HYDROMONITOR_ALLOWED_ORIGINS: "${HYDROMONITOR_ALLOWED_ORIGINS:-}"
+      TZ: "America/Sao_Paulo"
+    volumes:
+      # Dados reais ficam FORA da imagem. Padrão: ./dados (no servidor = /var/www/hydromonitor/dados)
+      - "${HYDROMONITOR_DATA_DIR:-./dados}:/app/dados"
+    logging:
+      options:
+        max-size: "10m"
+        max-file: "3"

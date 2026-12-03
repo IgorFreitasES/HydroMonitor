@@ -3,8 +3,8 @@
 #include <ArduinoJson.h>
 #include <Preferences.h>
 
-const char* WIFI_SSID = "KAYROSLINK-6349";
-const char* WIFI_PASSWORD = "34676230";
+// Credenciais Wi-Fi ficam em secrets.h (fora do Git). Copie secrets.example.h para secrets.h.
+#include "secrets.h"
 const char* PREFERENCES_NAMESPACE = "hydromonitor";
 const char* PREF_WIFI_SSID = "wifi_ssid";
 const char* PREF_WIFI_PASS = "wifi_pass";
